@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConvertCraft AI | Enterprise Ad & Reel Script Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"','Inter','system-ui','sans-serif'] } } } };
+</script>
+<style>
+body{background:#0f172a;color:#e2e8f0;font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif}
+.bg-glow{position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(600px 400px at 12% 8%,rgba(124,58,237,.28),transparent 70%),
+ radial-gradient(700px 500px at 90% 20%,rgba(59,130,246,.22),transparent 70%),
+ radial-gradient(500px 400px at 50% 100%,rgba(99,102,241,.16),transparent 70%),#0f172a}
+.glass{background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;transition:border-color .25s,transform .25s,box-shadow .25s}
+.glass:hover{border-color:rgba(139,92,246,.45);box-shadow:0 10px 40px -12px rgba(124,58,237,.4)}
+.field{width:100%;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.22);border-radius:10px;padding:.65rem .8rem;color:#f1f5f9;font-size:.92rem;transition:border-color .2s,box-shadow .2s}
+.field:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.field option{background:#0f172a}
+.lbl{display:block;font-size:.78rem;font-weight:600;color:#94a3b8;margin:.9rem 0 .35rem}
+.btn-grad{background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff;font-weight:700;border-radius:12px;transition:transform .2s,box-shadow .2s,filter .2s}
+.btn-grad:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px rgba(99,102,241,.65);filter:brightness(1.08)}
+.btn-grad:disabled{opacity:.6;transform:none;cursor:wait}
+.btn-ghost{border:1px solid rgba(148,163,184,.28);border-radius:10px;padding:.45rem .9rem;font-size:.85rem;font-weight:600;color:#cbd5e1;transition:all .2s}
+.btn-ghost:hover{border-color:#8b5cf6;color:#fff;background:rgba(139,92,246,.12)}
+.sec{border-left:3px solid #8b5cf6;padding:.15rem 0 .15rem 1rem;margin-bottom:1.2rem}
+.sec h4{font-weight:700;font-size:.95rem;color:#c4b5fd;margin-bottom:.35rem}
+.sec p{font-size:.95rem;line-height:1.65;color:#e2e8f0;white-space:pre-wrap;margin:.2rem 0}
+.sec.hook{border-color:#38bdf8}.sec.hook h4{color:#7dd3fc}
+.dot{width:9px;height:9px;border-radius:50%;background:#8b5cf6;animation:pl 1s infinite alternate}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pl{to{transform:translateY(-6px);opacity:.4}}
+.modal-in{animation:mi .45s ease both}
+@keyframes mi{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.dot,.modal-in{animation:none}.glass,.btn-grad{transition:none}}
+:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- Access gate -->
+<div id="gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
+  <form id="gateForm" class="glass modal-in w-full max-w-md p-8">
+    <div class="w-12 h-12 rounded-xl btn-grad flex items-center justify-center text-xl font-extrabold mb-5">C</div>
+    <h1 class="text-2xl font-extrabold tracking-tight">ConvertCraft AI</h1>
+    <p class="text-sm text-slate-400 mt-1">Enterprise Ad &amp; Reel Script Engine</p>
+    <label class="lbl mt-6" for="key">Agency Access Key</label>
+    <input id="key" type="password" autocomplete="off" required class="field" placeholder="Enter your key">
+    <div id="gateErr" class="text-sm text-rose-400 min-h-[1.25rem] mt-2" role="alert"></div>
+    <button id="gateBtn" class="btn-grad w-full py-3 mt-2" type="submit">Unlock workspace</button>
+    <p class="text-xs text-slate-500 mt-5 text-center">Access is limited to authorized agencies.</p>
+  </form>
+</div>
+
+<!-- App -->
+<div id="app" class="hidden min-h-screen flex flex-col">
+  <header class="flex items-center justify-between px-5 md:px-10 py-4 border-b border-slate-700/40">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg btn-grad flex items-center justify-center font-extrabold">C</div>
+      <div><div class="font-extrabold leading-tight">ConvertCraft AI</div><div class="text-xs text-slate-400">Enterprise Ad &amp; Reel Script Engine</div></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="lock" class="btn-ghost">Lock</button>
+      <button id="openSet" class="btn-ghost" aria-label="Settings" title="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 grid lg:grid-cols-[420px_1fr] gap-6 px-5 md:px-10 py-8 max-w-[1400px] w-full mx-auto">
+    <div class="flex flex-col gap-6">
+      <section class="glass p-6">
+        <h2 class="font-bold text-lg">Client brand info</h2>
+        <label class="lbl" for="saved">Saved clients</label>
+        <select id="saved" class="field"></select>
+        <label class="lbl" for="brand">Brand name</label><input id="brand" class="field">
+        <label class="lbl" for="industry">Industry</label><input id="industry" class="field">
+        <label class="lbl" for="audience">Target audience</label><textarea id="audience" rows="2" class="field"></textarea>
+        <label class="lbl" for="offer">Core offer</label><textarea id="offer" rows="2" class="field"></textarea>
+        <div class="flex gap-2 mt-4">
+          <button id="saveClient" class="btn-ghost flex-1">Save client profile</button>
+          <button id="delClient" class="btn-ghost">Delete</button>
+        </div>
+      </section>
+
+      <section class="glass p-6">
+        <h2 class="font-bold text-lg">Campaign setup</h2>
+        <label class="lbl" for="goal">Campaign goal</label><select id="goal" class="field"></select>
+        <label class="lbl" for="format">Format</label><select id="format" class="field"></select>
+        <label class="lbl" for="lang">Language</label><select id="lang" class="field"></select>
+        <label class="lbl" for="extra">Anything else we should know (optional)</label>
+        <textarea id="extra" rows="2" class="field" placeholder="Festival, launch date, must-use line..."></textarea>
+        <button id="gen" class="btn-grad w-full py-3.5 mt-5">Generate script</button>
+      </section>
+    </div>
+
+    <section class="glass p-6 md:p-8 h-fit min-h-[460px]" id="outCard">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h2 class="font-bold text-lg">Generated script</h2>
+        <div class="flex gap-2">
+          <button id="copy" class="btn-ghost">Copy</button>
+          <button id="dl" class="btn-ghost">Download text</button>
+        </div>
+      </div>
+      <div id="status"></div>
+      <div id="script"><p class="text-slate-400 max-w-md leading-relaxed">Fill in the client details, choose a goal and format, and generate. You'll get the hook, visuals, dialogue, on-screen text and caption in one structured script.</p></div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-6 px-4 border-t border-slate-700/40">
+    <span class="inline-block px-4 py-1.5 rounded-full border border-slate-700/60 bg-slate-900/50">ConvertCraft AI v1.0 | Developed &amp; Licensed by Raj Gunsai for Authorized Agency Use</span>
+  </footer>
+</div>
+
+<!-- Settings -->
+<div id="setWrap" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div class="glass modal-in w-full max-w-md p-7">
+    <h2 class="font-bold text-lg">Settings</h2>
+    <label class="lbl" for="mode">Connection</label>
+    <select id="mode" class="field"><option value="worker">Cloudflare Worker</option><option value="key">Custom Gemini API key</option></select>
+    <div id="wBox"><label class="lbl" for="wurl">Worker URL</label><input id="wurl" class="field" placeholder="https://your-worker.workers.dev"></div>
+    <div id="kBox" class="hidden"><label class="lbl" for="gkey">Gemini API key</label><input id="gkey" type="password" autocomplete="off" class="field" placeholder="AIza...">
+      <p class="text-xs text-slate-500 mt-1">Stored in this browser only. Use a restricted key.</p></div>
+    <label class="lbl" for="model">Model</label><input id="model" class="field" placeholder="gemini-2.5-flash">
+    <div class="flex gap-2 mt-6"><button id="saveSet" class="btn-grad px-5 py-2.5">Save</button><button id="closeSet" class="btn-ghost">Close</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- CONFIG: edit before deploying ---------- */
+const DEFAULT_WORKER_URL = "https://YOUR-WORKER.workers.dev";
+const ACCESS_KEYS = ["CONVERTCRAFT-2026"]; // change this; real validation belongs in the Worker (POST /verify {code} -> {ok})
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+
+/* Business-facing goals; the strategy text stays in the backend prompt only */
+const GOALS = {
+  "Attract Premium/Status Buyers": "Frame the product as a marker of who the buyer is and the circle they belong to. Sell the identity and how others will see them. Make the offer feel earned and exclusive, never loud or discount-led.",
+  "Create Urgent Action (Limited Offer)": "Make waiting feel costly. Use a real deadline or limited availability from the client's offer, social proof that others are acting, and a fast, friction-free next step. Do not invent scarcity the client did not state.",
+  "Build Deep Emotional Trust": "Tell one small, specific human moment the audience recognises from their own life. Let the feeling land first and let the brand appear as the dependable presence in it. Soft, sincere CTA.",
+  "Solve Customer Pain Point": "Open on the problem exactly as the customer would say it to a friend, sharpen the cost of leaving it unsolved, then present the offer as the clear, easy relief."
+};
+const FORMATS = {
+  "20-Sec High-Retention Reel": "A 20-second vertical Reel, roughly 45-55 spoken words. Pattern interrupt in the first frame, a new visual beat every 2-3 seconds, payoff and CTA in the last 4 seconds.",
+  "30-Sec Meta/TVC Video Ad": "A 30-second ad for Meta feed or TV with a clear hook, build and payoff, and a spoken plus on-screen CTA.",
+  "Static Poster Copy": "A static poster or creative. Give headline, sub-line, supporting line and CTA. Use Visuals to describe the layout. Timing does not apply.",
+  "Corporate Film Concept": "A 60-90 second corporate film concept: central idea, scene-by-scene flow, tone and music direction, closing line."
+};
+const LANGS = ["Hinglish","English","Gujarati"];
+
+const SYSTEM_PROMPT = `You are a Senior Ad Scriptwriter and Performance Copywriter with 10+ years in Indian and global agencies, writing for Meta, YouTube, TV and posters. You use proven persuasion psychology internally, but the client-facing output must never name any framework, theory, psychologist or technique (no jargon such as FOMO, scarcity, agitation, framing, Bernays). The work should simply read as sharp, natural advertising.
+Rules: conversational copy a real person would say aloud; no generic AI phrases or cliches; specific to the brand and audience; never invent claims, prices, statistics or testimonials the client did not give; never name real celebrities or public figures.
+Answer in exactly this structure with these markdown headings:
+## Hook (0-3s)
+## Visuals
+## Audio / Dialogue
+## On-Screen Text
+## Caption
+The hook must stop the scroll within 3 seconds. Include a clear Call-To-Action in the dialogue and on-screen text. The caption ends with a CTA and 5-8 relevant hashtags. Write in the requested language; keep headings in English.`;
+
+/* ---------- Gate ---------- */
+function unlock(){ $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); }
+$("gateForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const code = $("key").value.trim(), btn = $("gateBtn");
+  btn.disabled = true; btn.textContent = "Checking..."; $("gateErr").textContent = "";
+  let ok = null;
+  const url = (store.get("worker", DEFAULT_WORKER_URL)||"").replace(/\/$/,"");
+  if(url && !url.includes("YOUR-WORKER")){
+    try{
+      const r = await fetch(url+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+      if(r.ok) ok = !!(await r.json()).ok;
+    }catch(err){ ok = null; }
+  }
+  if(ok === null) ok = ACCESS_KEYS.includes(code);
+  btn.disabled = false; btn.textContent = "Unlock workspace";
+  if(ok){ sessionStorage.setItem("cc_ok","1"); unlock(); }
+  else $("gateErr").textContent = "That key isn't valid. Check it with your agency admin and try again.";
+});
+$("lock").onclick = () => { sessionStorage.removeItem("cc_ok"); location.reload(); };
+if(sessionStorage.getItem("cc_ok")) unlock();
+
+/* ---------- Clients ---------- */
+let clients = store.get("clients",[]), activeId = store.get("active",null);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function renderClients(){
+  $("saved").innerHTML = '<option value="">New client</option>' + clients.map(c=>`<option value="${c.id}">${esc(c.brand)}</option>`).join("");
+  $("saved").value = activeId || "";
+  const c = clients.find(x=>x.id===activeId) || {brand:"",industry:"",audience:"",offer:""};
+  ["brand","industry","audience","offer"].forEach(k=>$(k).value=c[k]);
+}
+$("saved").onchange = e => { activeId = e.target.value||null; store.set("active",activeId); renderClients(); };
+$("saveClient").onclick = () => {
+  const brand = $("brand").value.trim();
+  if(!brand) return toast("Add a brand name first");
+  const d = {brand,industry:$("industry").value.trim(),audience:$("audience").value.trim(),offer:$("offer").value.trim()};
+  if(activeId) Object.assign(clients.find(c=>c.id===activeId),d); else { activeId="c"+Date.now(); clients.push({id:activeId,...d}); }
+  store.set("clients",clients); store.set("active",activeId); renderClients(); toast("Client profile saved");
+};
+$("delClient").onclick = () => {
+  if(!activeId || !confirm("Delete this client profile?")) return;
+  clients = clients.filter(c=>c.id!==activeId); activeId=null;
+  store.set("clients",clients); store.set("active",null); renderClients(); toast("Client deleted");
+};
+
+/* ---------- Selects ---------- */
+const opts = a => a.map(k=>`<option>${k}</option>`).join("");
+$("goal").innerHTML = opts(Object.keys(GOALS));
+$("format").innerHTML = opts(Object.keys(FORMATS));
+$("lang").innerHTML = opts(LANGS);
+
+/* ---------- Settings ---------- */
+const syncMode = () => { const k=$("mode").value==="key"; $("kBox").classList.toggle("hidden",!k); $("wBox").classList.toggle("hidden",k); };
+$("mode").onchange = syncMode;
+$("openSet").onclick = () => {
+  $("mode").value=store.get("mode","worker"); $("wurl").value=store.get("worker",DEFAULT_WORKER_URL);
+  $("gkey").value=store.get("gkey",""); $("model").value=store.get("model","gemini-2.5-flash");
+  syncMode(); $("setWrap").classList.remove("hidden");
+};
+$("closeSet").onclick = () => $("setWrap").classList.add("hidden");
+$("saveSet").onclick = () => {
+  store.set("mode",$("mode").value); store.set("worker",$("wurl").value.trim());
+  store.set("gkey",$("gkey").value.trim()); store.set("model",$("model").value.trim()||"gemini-2.5-flash");
+  $("setWrap").classList.add("hidden"); toast("Settings saved");
+};
+
+/* ---------- Generate ---------- */
+function brief(){
+  const c = clients.find(x=>x.id===activeId) || {brand:$("brand").value.trim(),industry:$("industry").value.trim(),audience:$("audience").value.trim(),offer:$("offer").value.trim()};
+  const g=$("goal").value, f=$("format").value;
+  return `CLIENT\nBrand: ${c.brand||"[brand]"}\nIndustry: ${c.industry||"n/a"}\nTarget audience: ${c.audience||"n/a"}\nCore offer: ${c.offer||"n/a"}\n\nCAMPAIGN GOAL: ${g}\nInternal direction (never mention to client): ${GOALS[g]}\n\nFORMAT: ${f}\n${FORMATS[f]}\n\nLANGUAGE: ${$("lang").value}\n\nEXTRA NOTES: ${$("extra").value.trim()||"none"}\n\nWrite the script now.`;
+}
+async function callAI(prompt){
+  const mode=store.get("mode","worker"), model=store.get("model","gemini-2.5-flash");
+  if(mode==="key"){
+    const key=store.get("gkey","");
+    if(!key) throw new Error("Add your Gemini API key in Settings, or switch to the Worker.");
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({systemInstruction:{parts:[{text:SYSTEM_PROMPT}]},contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.95}})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error?.message||"Gemini returned an error.");
+    const t = d.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"";
+    if(!t) throw new Error("Gemini returned no text. Try again.");
+    return t;
+  }
+  const url=(store.get("worker",DEFAULT_WORKER_URL)||"").replace(/\/$/,"");
+  if(!url||url.includes("YOUR-WORKER")) throw new Error("Set your Worker URL in Settings, or use your own Gemini key.");
+  const r = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:SYSTEM_PROMPT,prompt,model})});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||"The Worker returned an error ("+r.status+").");
+  if(!d.text) throw new Error("The Worker replied without a script. Check its response format.");
+  return d.text;
+}
+let lastText="";
+function render(t){
+  const parts = t.split(/^#{1,3}\s+/m).filter(s=>s.trim());
+  if(parts.length<2) return `<div class="sec"><p>${esc(t)}</p></div>`;
+  return parts.map((p,i)=>{
+    const nl=p.indexOf("\n"), h=(nl<0?p:p.slice(0,nl)).trim(), body=(nl<0?"":p.slice(nl+1)).trim();
+    return `<div class="sec ${i===0?"hook":""}"><h4>${esc(h)}</h4><p>${esc(body).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p></div>`;
+  }).join("");
+}
+$("gen").onclick = async () => {
+  const b=$("gen"); b.disabled=true; b.textContent="Generating...";
+  $("status").innerHTML='<div class="flex gap-1.5 items-center text-slate-400 text-sm mb-4"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="ml-2">Writing your script</span></div>';
+  try{ lastText=await callAI(brief()); $("script").innerHTML=render(lastText); $("status").innerHTML=""; }
+  catch(err){ $("status").innerHTML=`<div class="text-rose-400 text-sm mb-4" role="alert">${esc(err.message)}</div>`; }
+  b.disabled=false; b.textContent="Generate script";
+};
+
+/* ---------- Output actions ---------- */
+function toast(m){ const t=document.createElement("div"); t.textContent=m; t.className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-800 border border-violet-500/50"; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
+$("copy").onclick = async () => {
+  if(!lastText) return toast("Generate a script first");
+  try{ await navigator.clipboard.writeText(lastText); toast("Script copied"); }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($("script")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Selected. Press copy on your keyboard"); }
+};
+$("dl").onclick = () => {
+  if(!lastText) return toast("Generate a script first");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lastText],{type:"text/plain"}));
+  a.download=(($("brand").value.trim()||"script")+"-"+$("format").value).replace(/[^\w-]+/g,"-")+".txt";
+  a.click(); URL.revokeObjectURL(a.href);
+};
+renderClients();
+</script>
+</body>
+</html>
